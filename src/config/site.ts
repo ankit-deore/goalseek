@@ -18,7 +18,7 @@ export const integrations = {
    * asks for the key when the Shortcut is added. Leave empty to hide the
    * one-tap setup and show only the manual steps.
    */
-  iosShortcutUrl: "",
+  iosShortcutUrl: "https://www.icloud.com/shortcuts/a85718c9fc174ee09b70161708f64d0c",
   /** Name the app gives the key it makes for the iPhone Shortcut. */
   iosKeyName: "iPhone Shortcut",
 } as const;

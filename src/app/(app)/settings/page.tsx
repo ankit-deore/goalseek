@@ -58,7 +58,7 @@ export default async function SettingsPage() {
             <li key={w.id} className="row">
               <span className="row-title">{w.name}</span>
               {w.id === current?.id ? (
-                <span className="badge badge-status-applied">{t.workspaces.current}</span>
+                <span className="badge badge-job-applied">{t.workspaces.current}</span>
               ) : (
                 <form action={switchWorkspaceAction}>
                   <input type="hidden" name="workspaceId" value={w.id} />

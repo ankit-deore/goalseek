@@ -38,7 +38,7 @@ export async function updateSession(request: NextRequest) {
 
   if (signedIn && (pathname === routes.login || pathname === routes.home)) {
     const url = request.nextUrl.clone();
-    url.pathname = routes.inbox;
+    url.pathname = routes.today;
     url.search = "";
     return NextResponse.redirect(url);
   }

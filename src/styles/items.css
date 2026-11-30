@@ -1,27 +1,19 @@
-/* Inbox, tracker and item detail. */
+/* Cards, lists, the detail panel and the add dialog. */
 @layer components {
-  .add-link-form {
-    @apply flex flex-wrap gap-2;
-  }
-  .add-link-input {
-    @apply min-w-0 flex-1 py-3 text-base;
-  }
-  .add-link-message {
-    @apply w-full;
+  .item-list {
+    @apply flex flex-col gap-3;
   }
   .filters {
     @apply flex flex-wrap items-center justify-between gap-2;
   }
-  .item-list {
-    @apply flex flex-col gap-3;
+  .chip-row-scroll {
+    @apply -mx-4 flex-nowrap overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0;
+    scrollbar-width: none;
   }
-  .item-card {
-    @apply flex flex-col gap-3 sm:flex-row sm:items-center;
+  .chip-row-scroll .chip {
+    @apply shrink-0;
   }
-  .item-card-main {
-    @apply flex min-w-0 flex-1 flex-col gap-1.5;
-  }
-  .item-card-badges {
+  .badge-row {
     @apply flex flex-wrap gap-1.5;
   }
   .item-title {
@@ -41,13 +33,342 @@
   .item-source:hover {
     @apply underline;
   }
-  .item-card-status {
-    @apply sm:w-40;
+
+  /* Status pill: a <select> that looks like a badge. */
+  .status-pill {
+    @apply w-auto shrink-0 rounded-full border-0 py-1 pr-7 pl-3 text-xs font-semibold;
+    background-position: right 0.5rem center;
+  }
+
+  /* Job cards */
+  .job-card {
+    @apply flex items-start gap-3 p-3 sm:p-4;
+  }
+  .job-card-main {
+    @apply flex min-w-0 flex-1 flex-col gap-1.5;
+  }
+  .job-group {
+    @apply flex flex-col gap-3;
+  }
+  .job-group-toggle {
+    cursor: pointer;
+  }
+
+  /* Job board: one column per status */
+  .job-board {
+    @apply -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:px-0;
+    scroll-snap-type: x mandatory;
+  }
+  .job-column {
+    @apply flex w-72 shrink-0 flex-col gap-2 rounded-[var(--radius)] p-2;
+    background: var(--color-column);
+    scroll-snap-align: start;
+  }
+  @media (min-width: 80rem) {
+    .job-board {
+      @apply overflow-visible;
+    }
+    .job-column {
+      @apply w-auto min-w-0 flex-1;
+    }
+  }
+  .job-column-title {
+    @apply px-1 pt-1 text-sm font-semibold;
+  }
+  .job-column-cards {
+    @apply flex flex-col gap-2;
+  }
+  .job-column .job-card {
+    @apply flex-col p-3;
+  }
+
+  /* Job table */
+  .table-wrap {
+    @apply overflow-x-auto rounded-[var(--radius)] border;
+    border-color: var(--color-border);
+    background: var(--color-surface);
+  }
+  .job-table {
+    @apply w-full text-left text-sm;
+    border-collapse: collapse;
+    min-width: 46rem;
+  }
+  .job-table th {
+    @apply px-3 py-2.5 text-xs font-semibold tracking-wide uppercase;
+    color: var(--color-muted);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .job-table td {
+    @apply px-3 py-2.5 align-middle;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .job-table tr:last-child td {
+    border-bottom: 0;
+  }
+  .job-table-role {
+    @apply max-w-xs;
+  }
+  .th-sort {
+    @apply no-underline;
+  }
+  .th-sort:hover,
+  .th-sort-active {
+    color: var(--color-primary);
+  }
+
+  /* View toggle */
+  .view-toggle {
+    @apply inline-flex rounded-lg border p-0.5;
+    border-color: var(--color-border);
+    background: var(--color-surface);
+  }
+  .view-toggle-option {
+    @apply rounded-md px-3 py-1.5 text-sm font-medium;
+    color: var(--color-muted);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+  .toggle-active {
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+  @media (max-width: 63.99rem) {
+    .toggle-active-small {
+      color: var(--color-primary);
+      background: var(--color-primary-soft);
+    }
+  }
+  @media (min-width: 64rem) {
+    .toggle-active-large {
+      color: var(--color-primary);
+      background: var(--color-primary-soft);
+    }
+  }
+
+  /* Resources */
+  .board-grid {
+    @apply grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4;
+  }
+  .board-tile {
+    @apply flex min-h-28 flex-col gap-1 no-underline transition-colors;
+  }
+  .board-tile:hover {
+    border-color: var(--color-primary);
+  }
+  .board-tile-muted {
+    border-style: dashed;
+  }
+  .board-tile-icon {
+    color: var(--color-primary);
+  }
+  .board-tile-name {
+    @apply mt-auto font-semibold;
+    overflow-wrap: anywhere;
+  }
+  .board-tile-count {
+    @apply text-xs;
+  }
+  .board-settings {
+    @apply relative;
+  }
+  .board-settings > summary {
+    list-style: none;
+  }
+  .board-settings-body {
+    @apply mt-2;
+  }
+  .resource-card {
+    @apply flex items-start gap-3 p-3 sm:p-4;
+  }
+  .resource-card-main {
+    @apply flex min-w-0 flex-1 flex-col gap-1;
+  }
+  .resource-done .item-title {
+    @apply line-through;
+    color: var(--color-muted);
+  }
+  .site-mark {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold;
+  }
+  .site-mark-0 { background: #dbeafe; color: #1d4ed8; }
+  .site-mark-1 { background: #dcfce7; color: #15803d; }
+  .site-mark-2 { background: #fef3c7; color: #b45309; }
+  .site-mark-3 { background: #fce7f3; color: #be185d; }
+  .site-mark-4 { background: #e0e7ff; color: #4338ca; }
+  .site-mark-5 { background: #ccfbf1; color: #0f766e; }
+
+  /* Today */
+  .unsorted-card {
+    @apply flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:p-4;
+  }
+  .unsorted-card-main {
+    @apply flex min-w-0 flex-1 items-start gap-3;
+  }
+  .sort-buttons {
+    @apply flex shrink-0 gap-2;
+  }
+  .sort-buttons .btn {
+    @apply flex-1 px-3 py-1.5 sm:flex-none;
+  }
+  .agenda-list {
+    @apply flex flex-col divide-y p-0 sm:p-0;
+  }
+  .agenda-row {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3;
+    border-color: var(--color-border);
+  }
+  .agenda-row > .badge {
+    @apply sm:w-48 sm:justify-center;
+  }
+  .agenda-main {
+    @apply flex min-w-0 flex-1 basis-56 flex-col gap-0.5;
+  }
+  .agenda-kind {
+    @apply hidden sm:block;
+  }
+  .stat-grid {
+    @apply grid grid-cols-2 gap-3 sm:grid-cols-4;
+  }
+  .stat-tile {
+    @apply flex flex-col gap-1 no-underline;
+  }
+  .stat-tile:hover {
+    border-color: var(--color-primary);
+  }
+  .stat-value {
+    @apply text-2xl font-bold;
+  }
+  .stat-label {
+    @apply text-sm;
+  }
+
+  /*
+   * Detail panel. Phones and tablets: a full-screen sheet over the list.
+   * Laptops: a panel on the right; the list moves over to make room.
+   */
+  .detail-panel {
+    @apply fixed inset-0 z-40 overflow-y-auto px-4 pb-10;
+    background: var(--color-surface);
+    padding-top: env(safe-area-inset-top);
+  }
+  .detail-panel-bar {
+    @apply sticky top-0 z-10 -mx-4 mb-2 flex justify-end px-2 py-2;
+    background: var(--color-surface);
+  }
+  @media (min-width: 64rem) {
+    .detail-panel {
+      @apply left-auto border-l px-6;
+      width: var(--panel-width);
+      border-color: var(--color-border);
+      box-shadow: var(--shadow-lg);
+    }
+    .detail-panel-bar {
+      @apply -mx-6 px-4;
+    }
+    .has-panel {
+      padding-right: calc(var(--panel-width) - 2rem);
+    }
+  }
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    /* Not enough room for both on a small laptop: overlay instead. */
+    .has-panel {
+      padding-right: 0;
+    }
+  }
+  .item-detail {
+    @apply gap-5;
   }
   .item-hero {
-    @apply flex flex-col items-start gap-3;
+    @apply flex flex-col items-start gap-2;
   }
-  .tracker-group {
-    @apply flex flex-col gap-3;
+  .detail-title {
+    @apply text-xl font-semibold leading-snug;
+    overflow-wrap: anywhere;
+  }
+  .detail-company {
+    @apply font-medium;
+  }
+  .detail-description {
+    @apply line-clamp-3 text-sm;
+  }
+  .detail-actions {
+    @apply flex flex-wrap items-center gap-2 border-t pt-4;
+    border-color: var(--color-border);
+  }
+  .item-form {
+    @apply gap-4;
+  }
+  .form-section {
+    @apply rounded-[var(--radius)] border px-3 py-2;
+    border-color: var(--color-border);
+  }
+  .form-section[open] {
+    @apply pb-4;
+  }
+  .form-section-title {
+    @apply cursor-pointer py-1 text-sm font-semibold;
+  }
+  .form-section[open] > .form-section-title {
+    @apply mb-3;
+  }
+  .form-actions-sticky {
+    @apply sticky bottom-0 py-3;
+    background: var(--color-surface);
+  }
+
+  /* Add link dialog: a bottom sheet on phones, a centred dialog on larger screens. */
+  .add-dialog {
+    @apply m-0 mt-auto w-full max-w-none rounded-t-2xl border p-5;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 40rem) {
+    .add-dialog {
+      @apply m-auto max-w-lg rounded-2xl;
+    }
+  }
+  .add-dialog::backdrop {
+    background: rgb(15 23 42 / 0.45);
+  }
+  .add-dialog-head {
+    @apply flex items-center justify-between;
+  }
+  .add-dialog-sub {
+    @apply mb-4 text-sm;
+  }
+  .add-link-input {
+    @apply py-3 text-base;
+  }
+  .add-dialog-hint {
+    @apply hidden lg:block;
+  }
+  .segmented {
+    @apply flex flex-wrap items-center gap-2 border-0 p-0;
+  }
+  .segmented legend {
+    @apply mb-1.5;
+  }
+  .segmented-option {
+    @apply relative;
+  }
+  .segmented-option input {
+    @apply sr-only;
+  }
+  .segmented-option span {
+    @apply inline-block cursor-pointer rounded-full border px-3 py-1 text-sm;
+    border-color: var(--color-border);
+    color: var(--color-muted);
+  }
+  .segmented-option input:checked + span {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+  .segmented-option input:focus-visible + span {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 }

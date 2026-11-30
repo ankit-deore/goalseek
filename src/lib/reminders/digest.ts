@@ -1,10 +1,12 @@
-import { closedStatuses, reminderRules } from "@/config/items";
-import { daysBetween } from "@/lib/format";
+import { reminderRules } from "@/config/items";
 import type { Item } from "@/types/database";
+import { buildAgenda, type AgendaEntry } from "./agenda";
 
 export type Digest = {
-  dueSoon: Item[];
-  untouched: Item[];
+  /** Apply-by deadlines, follow-ups and resource due dates coming up. */
+  agenda: AgendaEntry[];
+  /** Links still waiting in the Unsorted tray. */
+  unsorted: Item[];
 };
 
 /**
@@ -14,25 +16,17 @@ export type Digest = {
 export function buildDigest(items: Item[], userId: string, today: string, now = new Date()): Digest {
   const relevant = items.filter((i) => i.owner_id === userId || i.owner_id === null);
 
-  const dueSoon = relevant
-    .filter((i) => i.deadline && !closedStatuses.includes(i.status) && i.status !== "applied")
-    .filter((i) => {
-      const days = daysBetween(today, i.deadline!);
-      return days >= -1 && days <= reminderRules.deadlineWindowDays;
-    })
-    .sort((a, b) => a.deadline!.localeCompare(b.deadline!))
-    .slice(0, reminderRules.maxItemsPerSection);
+  const agenda = buildAgenda(relevant, today, reminderRules.digestWindowDays).slice(0, reminderRules.maxItemsPerSection);
 
-  const cutoff = now.getTime() - reminderRules.untouchedAfterDays * 24 * 60 * 60 * 1000;
-  const dueIds = new Set(dueSoon.map((i) => i.id));
-  const untouched = relevant
-    .filter((i) => i.status === "new" && !dueIds.has(i.id) && Date.parse(i.last_activity_at) < cutoff)
+  const cutoff = now.getTime() - reminderRules.unsortedAfterDays * 24 * 60 * 60 * 1000;
+  const unsorted = relevant
+    .filter((i) => i.kind === "unsorted" && Date.parse(i.created_at) < cutoff)
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
     .slice(0, reminderRules.maxItemsPerSection);
 
-  return { dueSoon, untouched };
+  return { agenda, unsorted };
 }
 
 export function isDigestEmpty(d: Digest): boolean {
-  return d.dueSoon.length === 0 && d.untouched.length === 0;
+  return d.agenda.length === 0 && d.unsorted.length === 0;
 }

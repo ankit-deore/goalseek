@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guessCategory } from "./categorize";
+import { classifyLink } from "./classify";
 import { extractFirstUrl, normalizeUrl, parseUrl } from "./normalize";
 import { parseMeta } from "./parse-meta";
 import { isPrivateAddress } from "./safe-host";
@@ -38,27 +38,42 @@ describe("normalizeUrl", () => {
   });
 });
 
-describe("guessCategory", () => {
+describe("classifyLink", () => {
   it.each([
-    ["https://jobs.lever.co/acme/123", "job"],
-    ["https://boards.greenhouse.io/acme/jobs/1", "job"],
-    ["https://www.linkedin.com/jobs/view/123", "job"],
-    ["https://acme.com/careers/pm-role", "job"],
-    ["https://www.naukri.com/job-listings-pm", "job"],
-    ["https://www.coursera.org/professional-certificates/google-pm", "certification"],
-    ["https://aws.amazon.com/certification/certified-cloud-practitioner/", "certification"],
-    ["https://www.linkedin.com/learning/product-management", "certification"],
-    ["https://www.meetup.com/pune-product/events/123", "meetup"],
-    ["https://lu.ma/abc", "meetup"],
-    ["https://github.com/vercel/next.js", "project"],
-    ["https://www.kaggle.com/competitions/titanic", "project"],
-    ["https://medium.com/some-article", "resource"],
-  ])("%s → %s", (url, expected) => {
-    expect(guessCategory(u(url))).toBe(expected);
+    ["https://jobs.lever.co/acme/123", "job", null],
+    ["https://boards.greenhouse.io/acme/jobs/1", "job", null],
+    ["https://www.linkedin.com/jobs/view/123", "job", null],
+    ["https://acme.com/careers/pm-role", "job", null],
+    ["https://www.naukri.com/job-listings-pm", "job", null],
+    ["https://wellfound.com/jobs/123-pm", "job", null],
+    ["https://www.linkedin.com/posts/jane_hiring-pm-activity-123", "unsorted", null],
+    ["https://www.linkedin.com/feed/update/urn:li:activity:123", "unsorted", null],
+    ["https://x.com/someone/status/123", "unsorted", null],
+    ["https://chat.whatsapp.com/abc", "unsorted", null],
+    ["https://www.coursera.org/professional-certificates/google-pm", "resource", "certification"],
+    ["https://aws.amazon.com/certification/certified-cloud-practitioner/", "resource", "certification"],
+    ["https://www.linkedin.com/learning/product-management", "resource", "certification"],
+    ["https://www.linkedin.com/pulse/some-article", "resource", "reading"],
+    ["https://www.meetup.com/pune-product/events/123", "resource", "meetup"],
+    ["https://lu.ma/abc", "resource", "meetup"],
+    ["https://github.com/vercel/next.js", "resource", "project"],
+    ["https://www.kaggle.com/competitions/titanic", "resource", "project"],
+    ["https://medium.com/some-article", "resource", "reading"],
+    ["https://example.com/some-page", "resource", null],
+  ])("%s → %s (%s)", (url, kind, board) => {
+    expect(classifyLink(u(url))).toEqual({ kind, board });
+  });
+
+  it("does not treat linkedin.com/jobsearch-tips as a job board", () => {
+    expect(classifyLink(u("https://www.linkedin.com/jobsearch-tips")).kind).toBe("resource");
   });
 
   it("uses the title when the URL says nothing", () => {
-    expect(guessCategory(u("https://acme.com/p/42"), "We're hiring a Product Manager")).toBe("job");
+    expect(classifyLink(u("https://acme.com/p/42"), "We're hiring a Product Manager").kind).toBe("job");
+  });
+
+  it("keeps a hiring post on LinkedIn unsorted, since it may also be a resource", () => {
+    expect(classifyLink(u("https://linkedin.com/posts/x"), "We're hiring!").kind).toBe("unsorted");
   });
 });
 

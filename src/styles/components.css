@@ -141,17 +141,22 @@
     background: var(--color-primary-soft);
     color: var(--color-primary);
   }
-  .badge-job { background: #dbeafe; color: #1d4ed8; }
-  .badge-certification { background: #fef3c7; color: #b45309; }
-  .badge-project { background: #dcfce7; color: #15803d; }
-  .badge-meetup { background: #fce7f3; color: #be185d; }
-  .badge-resource { background: #f1f5f9; color: #475569; }
-  .badge-status-new { background: #f1f5f9; color: #475569; }
-  .badge-status-interested { background: #e0e7ff; color: #4338ca; }
-  .badge-status-applied { background: #dbeafe; color: #1d4ed8; }
-  .badge-status-interview { background: #dcfce7; color: #15803d; }
-  .badge-status-rejected { background: #fee2e2; color: #b91c1c; }
-  .badge-status-skipped { background: #f1f5f9; color: #64748b; }
+  .badge-kind-job { background: #dbeafe; color: #1d4ed8; }
+  .badge-kind-resource { background: #dcfce7; color: #15803d; }
+  .badge-kind-unsorted { background: #f1f5f9; color: #475569; }
+  .badge-owner { background: #f1f5f9; color: #475569; }
+
+  /* Job and resource statuses: shared by badges and status pills. */
+  .badge-job-to_apply, .status-job-to_apply { background: #e0e7ff; color: #4338ca; }
+  .badge-job-applied, .status-job-applied { background: #dbeafe; color: #1d4ed8; }
+  .badge-job-interviewing, .status-job-interviewing { background: #fef3c7; color: #b45309; }
+  .badge-job-offer, .status-job-offer { background: #dcfce7; color: #15803d; }
+  .badge-job-rejected, .status-job-rejected { background: #fee2e2; color: #b91c1c; }
+  .badge-job-withdrawn, .status-job-withdrawn,
+  .badge-job-ghosted, .status-job-ghosted { background: #f1f5f9; color: #64748b; }
+  .badge-resource-todo, .status-resource-todo { background: #e0e7ff; color: #4338ca; }
+  .badge-resource-in_progress, .status-resource-in_progress { background: #fef3c7; color: #b45309; }
+  .badge-resource-done, .status-resource-done { background: #dcfce7; color: #15803d; }
   .badge-deadline-overdue { background: #fee2e2; color: #b91c1c; }
   .badge-deadline-soon { background: #ffedd5; color: #c2410c; }
   .badge-deadline-later { background: #f1f5f9; color: #475569; }

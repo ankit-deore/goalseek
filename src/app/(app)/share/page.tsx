@@ -19,13 +19,13 @@ export default async function SharePage({ searchParams }: PageProps<"/share">) {
   if (!url) return <p className="empty">{copy.share.noUrl}</p>;
 
   return (
-    <div className="card stack">
+    <div className="card stack page-narrow">
       <h1 className="page-title">{copy.share.heading}</h1>
       <AutoSubmitForm action={shareLinkAction}>
         <input type="hidden" name="url" value={url} />
         <input type="hidden" name="title" value={title} />
         <p className="muted break-all">{url}</p>
-        <SubmitButton pendingLabel={copy.inbox.adding}>{copy.inbox.addButton}</SubmitButton>
+        <SubmitButton pendingLabel={copy.add.adding}>{copy.share.button}</SubmitButton>
       </AutoSubmitForm>
     </div>
   );

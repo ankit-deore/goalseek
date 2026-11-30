@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { generateApiKey, hashApiKey, readApiKey } from "./api-keys";
-import { deadlineLabel, hourLabel, todayIn } from "./format";
-import { safeNextPath } from "@/config/routes";
+import { deadlineLabel, dueLabel, hourLabel, todayIn } from "./format";
+import { safeNextPath, withParams } from "@/config/routes";
+import { resolveJobsView } from "./jobs-view";
 import { toSupabaseOrigin } from "@/config/public-env";
 
 describe("api keys", () => {
@@ -26,6 +27,11 @@ describe("format", () => {
     expect(deadlineLabel("2026-11-26", "2026-11-23")).toBe("Due in 3 days");
     expect(deadlineLabel("2026-11-21", "2026-11-23")).toBe("Overdue by 2 days");
   });
+  it("labels actions with a due date", () => {
+    expect(dueLabel("Apply", "2026-11-24", "2026-11-23")).toBe("Apply tomorrow");
+    expect(dueLabel("Follow up", "2026-11-26", "2026-11-23")).toBe("Follow up in 3 days");
+    expect(dueLabel("Due", "2026-11-22", "2026-11-23")).toBe("Due: 1 day overdue");
+  });
   it("labels hours", () => {
     expect(hourLabel(0)).toBe("12 AM");
     expect(hourLabel(21)).toBe("9 PM");
@@ -37,8 +43,8 @@ describe("format", () => {
 
 describe("safeNextPath", () => {
   it("blocks redirects to other sites", () => {
-    expect(safeNextPath("//evil.com")).toBe("/inbox");
-    expect(safeNextPath("https://evil.com")).toBe("/inbox");
+    expect(safeNextPath("//evil.com")).toBe("/today");
+    expect(safeNextPath("https://evil.com")).toBe("/today");
     expect(safeNextPath("/items/1")).toBe("/items/1");
   });
 });
@@ -48,5 +54,20 @@ describe("supabase url", () => {
     expect(toSupabaseOrigin("https://abcd.supabase.co")).toBe("https://abcd.supabase.co");
     expect(toSupabaseOrigin(" https://abcd.supabase.co/rest/v1/ ")).toBe("https://abcd.supabase.co");
     expect(() => toSupabaseOrigin("abcd.supabase.co")).toThrow();
+  });
+});
+
+describe("withParams", () => {
+  it("drops empty params", () => {
+    expect(withParams("/jobs", { status: "applied", mine: null, open: "" })).toBe("/jobs?status=applied");
+    expect(withParams("/jobs", {})).toBe("/jobs");
+  });
+});
+
+describe("resolveJobsView", () => {
+  it("prefers the link, then the remembered view, else lets the screen decide", () => {
+    expect(resolveJobsView("table", "board")).toBe("table");
+    expect(resolveJobsView(undefined, "board")).toBe("board");
+    expect(resolveJobsView("nonsense", undefined)).toBeNull();
   });
 });

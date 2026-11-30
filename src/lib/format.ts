@@ -22,6 +22,15 @@ export function deadlineLabel(deadline: string, today: string): string {
   return `Overdue by ${-diff} days`;
 }
 
+/** "Apply in 3 days", "Follow up tomorrow", "Due today", "Apply: 2 days overdue". */
+export function dueLabel(action: string, date: string, today: string): string {
+  const diff = daysBetween(today, date);
+  if (diff === 0) return `${action} today`;
+  if (diff === 1) return `${action} tomorrow`;
+  if (diff > 1) return `${action} in ${diff} days`;
+  return `${action}: ${-diff} day${diff === -1 ? "" : "s"} overdue`;
+}
+
 export function deadlineTone(deadline: string, today: string): "overdue" | "soon" | "later" {
   const diff = daysBetween(today, deadline);
   if (diff < 0) return "overdue";

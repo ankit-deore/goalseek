@@ -60,7 +60,7 @@ export async function createInviteAction(_prev: ActionState): Promise<ActionStat
 
 export async function acceptInviteAction(form: FormData): Promise<void> {
   const token = z.string().min(10).max(100).safeParse(form.get("token"));
-  if (!token.success) redirect(routes.inbox);
+  if (!token.success) redirect(routes.today);
 
   await requireUser();
   const supabase = await createClient();
@@ -69,7 +69,7 @@ export async function acceptInviteAction(form: FormData): Promise<void> {
 
   await rememberWorkspace(workspaceId);
   revalidatePath("/", "layout");
-  redirect(routes.inbox);
+  redirect(routes.today);
 }
 
 export async function leaveWorkspaceAction(form: FormData): Promise<void> {

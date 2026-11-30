@@ -18,7 +18,7 @@ export const integrations = {
    * asks for the key when the Shortcut is added. Leave empty to hide the
    * one-tap setup and show only the manual steps.
    */
-  iosShortcutUrl: "https://www.icloud.com/shortcuts/a85718c9fc174ee09b70161708f64d0c",
+  iosShortcutUrl: "https://www.icloud.com/shortcuts/22db44485e804a15926d64f0b1840d79",
   /** Name the app gives the key it makes for the iPhone Shortcut. */
   iosKeyName: "iPhone Shortcut",
 } as const;
@@ -225,6 +225,7 @@ export const copy = {
       copyFailed: "Couldn't copy automatically. Copy this key, then continue:",
       openButton: "2. Add the Shortcut",
       afterOpen: "Tap Add Shortcut. When it asks for your GoalSeek key, tap the box, choose Paste, then tap Done.",
+      shareSheetCheck: "Make sure it shows up when you share: in the Shortcuts app, touch and hold Save to GoalSeek, choose Details, turn on Show in Share Sheet, and tap Done.",
       howToUse: "Then, in Safari, LinkedIn or WhatsApp, tap Share and choose Save to GoalSeek.",
       notReady: "One-tap setup isn't available yet. Use the manual steps below.",
       manualHeading: "Set it up by hand",

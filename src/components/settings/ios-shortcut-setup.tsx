@@ -77,6 +77,7 @@ export function IosShortcutSetup() {
             {t.openButton}
           </a>
           <p className="notice">{t.afterOpen}</p>
+          <p className="muted">{t.shareSheetCheck}</p>
           <p className="muted">{t.howToUse}</p>
         </div>
       )}

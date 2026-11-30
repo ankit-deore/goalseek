@@ -225,6 +225,7 @@ export const copy = {
       copyFailed: "Couldn't copy automatically. Copy this key, then continue:",
       openButton: "2. Add the Shortcut",
       afterOpen: "Tap Add Shortcut. When it asks for your GoalSeek key, tap the box, choose Paste, then tap Done.",
+      shareSheetCheck: "Make sure it shows up when you share: in the Shortcuts app, touch and hold Save to GoalSeek, choose Details, turn on Show in Share Sheet, and tap Done.",
       howToUse: "Then, in Safari, LinkedIn or WhatsApp, tap Share and choose Save to GoalSeek.",
       notReady: "One-tap setup isn't available yet. Use the manual steps below.",
       manualHeading: "Set it up by hand",

@@ -152,6 +152,7 @@ On the iPhone, open GoalSeek in Safari and go to **Settings → iPhone Shortcut*
 
 1. Tap **Copy my iPhone key**. This makes a fresh key (any earlier iPhone key stops working) and copies it.
 2. Tap **Add the Shortcut**, then **Add Shortcut**. When iOS asks for your GoalSeek key, paste it and tap **Done**.
+3. In the **Shortcuts** app, touch and hold **Save to GoalSeek**, choose **Details**, and make sure **Show in Share Sheet** is on.
 
 After that, **Share → Save to GoalSeek** from Safari, LinkedIn or WhatsApp saves the link to your inbox. Manual steps are on the same Settings page under **Set it up by hand**.
 

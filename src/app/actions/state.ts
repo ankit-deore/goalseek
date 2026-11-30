@@ -4,6 +4,8 @@ export type ActionState = {
   message?: string;
   /** Extra data, e.g. a freshly created API key shown once. */
   data?: string;
+  /** A short second piece of text, e.g. where a new link was filed. */
+  detail?: string;
 };
 
 export const idleState: ActionState = { status: "idle" };

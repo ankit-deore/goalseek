@@ -19,6 +19,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Old pages from before the Jobs / Resources split.
+  async redirects() {
+    return [
+      { source: "/inbox", destination: "/today", permanent: true },
+      { source: "/tracker", destination: "/jobs", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

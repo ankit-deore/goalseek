@@ -2,16 +2,19 @@
 
 **Make job seeking stress free.**
 
-Job links, certifications, side projects and meetups get shared in group chats and then disappear. GoalSeek gives you and your friends one shared inbox for those links. You track what you did with each one and get a short email every day before deadlines slip.
+Job links, certifications, side projects and meetups get shared in group chats and then disappear. GoalSeek sorts those links into a job tracker and resource boards that you can share with friends, and sends a short email every day before deadlines slip.
 
-## What step 1 includes
+## What's included
 
 - **Google sign-in.** No passwords to manage.
-- **Inbox.** Paste any link. GoalSeek fetches its title and source, and guesses whether it's a Job, Certification, Project, Meetup or Resource. Shared links are de-duplicated, so the same LinkedIn job posted twice only shows up once.
-- **Tracker.** Every link has an owner and a status: New, Interested, Applied, Interview, Rejected or Skipped. Jobs also hold the pasted job description, the resume version you sent and a deadline.
-- **Workspaces.** A workspace is a shared inbox. Create one for your friend group and send them an invite link.
-- **Daily reminder email.** Lists deadlines in the next 3 days and links nobody has touched for 2 days. It goes out at 9 PM India time by default, and each person can change the time and time zone in Settings.
-- **Personal API keys and a capture endpoint.** These let the coming browser extension, Android share and iPhone Shortcut save links for you.
+- **One way to add links.** Paste a link, share it from your phone, or use the iPhone Shortcut. GoalSeek fetches the title and files it for you: job sites (LinkedIn Jobs, Naukri, Greenhouse, Lever, Wellfound…) go to **Jobs**, social posts (LinkedIn posts, X, WhatsApp…) go to the **Unsorted** tray because one post can hold both a job and a resource, and everything else goes to **Resources**. One tap moves a link, and a link can be saved as both a job and a resource. The same link shared twice only shows up once.
+- **Today.** Your home screen: the Unsorted tray, apply-by deadlines, follow-ups and resource dates for the next 7 days, and a count of where your search stands.
+- **Jobs.** Every job, applied to or not, from **To apply** through Applied, Interviewing and Offer, or closed as Rejected, Withdrawn or Ghosted. Each job holds the company, location, work mode, salary, apply-by date, next step and follow-up date, the resume version you sent, a referral or contact, priority, notes and the pasted job description. View them as a list (phone default), a board (laptop default) or a sortable table. GoalSeek remembers your choice on each device.
+- **Resources.** Boards you create, starting with Certifications, Projects, Meetups & events and Reading. Each resource has a status (To do, In progress, Done) and an optional date, such as a certificate expiry or event day.
+- **Works on every screen.** Phones and tablets in portrait get bottom tabs, a + button and full-screen details. Tablets in landscape and laptops get a sidebar and a details panel on the right. Press **N** anywhere to add a link.
+- **Workspaces.** Share your jobs and boards with friends by inviting them to a workspace.
+- **Daily reminder email.** Lists apply-by deadlines, follow-ups and resource dates in the next 3 days, plus links waiting to be sorted. It goes out at 9 PM India time by default, and each person can change the time and time zone in Settings.
+- **Personal API keys and a capture endpoint.** These let the browser extension, Android share and iPhone Shortcut save links for you.
 - **Installable app (PWA).** On Android, GoalSeek also shows up in the Share menu.
 
 ## Tech stack (all free tiers)
@@ -36,7 +39,7 @@ This takes about 30 minutes. You'll create four free accounts and copy a few val
 2. Click **New project**. Name it `goalseek`, choose a strong database password (save it), and pick the region **Mumbai** (`ap-south-1`). Click **Create new project** and wait about 2 minutes.
 3. In the left menu, open **SQL Editor** and click **New query**.
 4. Open [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) in this repo, copy everything, paste it into the editor and click **Run**. You should see "Success. No rows returned".
-   Then click **New query** again and do the same with [`supabase/migrations/0002_grants_and_self_heal.sql`](supabase/migrations/0002_grants_and_self_heal.sql).
+   Then click **New query** again and do the same with [`supabase/migrations/0002_grants_and_self_heal.sql`](supabase/migrations/0002_grants_and_self_heal.sql), and then with [`supabase/migrations/0003_jobs_and_resources.sql`](supabase/migrations/0003_jobs_and_resources.sql). Always run them in number order.
 5. Open **Project Settings → API Keys** (older projects call it **API**). Copy these three values into your notes:
    - **Project URL**, like `https://abcd1234.supabase.co`. It's also shown under **Project Settings → Data API**. Copy only this part, with nothing after `.supabase.co` (not `/rest/v1`).
    - **Publishable key**, starting `sb_publishable_`. On older projects use the **anon public** key.
@@ -92,11 +95,11 @@ You have two options:
    - **Site URL**: your Vercel address.
    - **Redirect URLs**: add `https://YOUR-APP.vercel.app/**` and `http://localhost:3000/**`.
 
-Open your site and click **Continue with Google**. You should land in your inbox.
+Open your site and click **Continue with Google**. You should land on the Today page.
 
 **If sign-in shows `{"message":"No API key found in request"}`:** look at the address bar on that error page. It should start `https://YOUR-PROJECT.supabase.co/auth/v1/authorize`. If anything sits between `.supabase.co` and `/auth/v1` (such as `/rest/v1`), or the key is empty, fix `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel and redeploy. `NEXT_PUBLIC_` values are baked in at build time, so changing them only takes effect after a redeploy.
 
-**If the inbox shows "This page couldn't load" after sign-in:** run both SQL files from Step 1 in the Supabase SQL Editor (0001 first, if you haven't yet, then 0002), and reload. If it still fails, open Vercel → your project → **Logs** and look for the red error line.
+**If the app shows "This page couldn't load" after sign-in:** run every SQL file from Step 1 in the Supabase SQL Editor, in number order (0001, 0002, 0003), and reload. If it still fails, open Vercel → your project → **Logs** and look for the red error line.
 
 ### Step 5: Turn on the hourly reminder check
 
@@ -112,7 +115,7 @@ GitHub runs [`.github/workflows/reminders.yml`](.github/workflows/reminders.yml)
 ### Step 6: Invite your friends and install the app
 
 - In **Settings → Workspaces**, create a workspace (e.g. "Job hunt crew") and click **Create invite link**. Send the link on WhatsApp. It works for 7 days.
-- **Android:** open the site in Chrome, then tap **⋮ → Add to Home screen**. After that, **Share → GoalSeek** from any app saves the link to your inbox.
+- **Android:** open the site in Chrome, then tap **⋮ → Add to Home screen**. After that, **Share → GoalSeek** from any app saves the link to GoalSeek.
 - **iPhone:** open the site in Safari, then tap **Share → Add to Home Screen**. To save links from the Share menu, set up the [iPhone Shortcut](#iphone-shortcut).
 
 ---
@@ -134,7 +137,7 @@ curl -X POST https://YOUR-APP.vercel.app/api/capture \
 | `text` | | Free text such as a forwarded message. The first link in it is used. |
 | `title` | | Overrides the fetched title |
 | `notes` | | Saved on the link |
-| `category` | | `job`, `certification`, `project`, `meetup` or `resource`. It's guessed if you leave it out. |
+| `kind` | | `job`, `resource`, `both` or `auto` (the default). With `auto`, GoalSeek decides from the link. |
 | `workspaceId` | | Defaults to your default workspace |
 
 Responses: `201 {"status":"created","item":{...}}`, `200 {"status":"duplicate"}`, `401` for a bad key, `400` for a bad body.
@@ -155,7 +158,7 @@ The same steps are shown in the app under **Settings → iPhone Shortcut**, with
 6. Set **Request Body** to **JSON**. Add a **Text** field named `text` and set its value to **Shortcut Input**.
 7. Optional: add **Show Notification** so you can see the result.
 
-Now **Share → (your shortcut name)** from Safari, LinkedIn or WhatsApp saves the link to your inbox.
+Now **Share → (your shortcut name)** from Safari, LinkedIn or WhatsApp saves the link to GoalSeek.
 
 ---
 
@@ -189,18 +192,18 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/c
 src/
   config/          All text, labels, categories, statuses, routes and rules live here
     site.ts        Product wording (change copy here, not in components)
-    items.ts       Categories, statuses, URL→category rules, reminder rules, limits
+    items.ts       Kinds, job and resource statuses, link sorting rules, reminder rules, limits
     routes.ts      Every app path in one place
     env.ts         Validated server environment variables
   app/             Pages and API routes (Next.js App Router)
-    (app)/         Signed-in pages: inbox, tracker, items/[id], settings, join, share
+    (app)/         Signed-in pages: today, jobs, resources, items/[id], settings, join, share
     actions/       Server actions (forms post here)
     api/capture    Capture endpoint for API keys
     api/cron       Hourly reminder endpoint
   components/      Reusable UI pieces
   lib/
     data/          Database reads (items, workspaces, profile, session)
-    links/         URL parsing, de-duplication, category guessing, link preview
+    links/         URL parsing, de-duplication, job/resource sorting, link preview
     reminders/     Who is due, what goes in the digest, the run itself
     email/         Email provider (Resend or SMTP) and the digest template
     supabase/      Supabase clients (browser, server, admin) and session refresh
@@ -214,4 +217,4 @@ supabase/migrations/  Database schema, triggers and row-level security
 - **No hard-coded text in components.** User-facing text comes from `src/config/site.ts`, and labels and rules come from `src/config/items.ts`.
 - **No inline styles.** Styling lives in `src/styles/*.css`, using Tailwind's `@apply` and the design tokens in `tokens.css`.
 - **Security in the database.** Every table has row-level security, so a user can only read or write rows in workspaces they belong to. The secret key is used in only two places, the capture API and the reminder job, and both check permissions themselves.
-- **Shared logic.** The inbox form, the Android share target and the capture API all call the same `addLink()` function.
+- **Shared logic.** The Add link dialog, the Android share target and the capture API all call the same `addLink()` function.

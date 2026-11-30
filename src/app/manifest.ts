@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: site.name,
     short_name: site.name,
     description: site.description,
-    start_url: routes.inbox,
+    start_url: routes.today,
     display: "standalone",
     background_color: site.backgroundColor,
     theme_color: site.themeColor,
@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
-    // Lets Android "Share → GoalSeek" send links straight into the inbox.
+    // Lets Android "Share → GoalSeek" send links straight into GoalSeek.
     share_target: {
       action: routes.share,
       method: "GET",

@@ -1,48 +1,166 @@
-/* App shell: header, navigation, main column. */
+/*
+ * App shell. One set of components, rearranged by screen size:
+ *   < lg (phones, tablets in portrait): top bar, bottom tabs, floating + button.
+ *   >= lg (tablets in landscape, laptops): left sidebar, no bottom tabs.
+ */
 @layer components {
   .app-shell {
-    @apply min-h-screen;
+    @apply min-h-screen lg:grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   }
-  .app-header {
-    @apply sticky top-0 z-10 border-b backdrop-blur;
-    background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  .app-column {
+    @apply min-w-0;
+  }
+  .app-main {
+    @apply mx-auto w-full max-w-6xl px-4 py-5 lg:px-8 lg:py-8;
+    /* Room for the bottom tabs and the + button on small screens. */
+    padding-bottom: calc(var(--tabs-height) + 5rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 64rem) {
+    .app-main {
+      padding-bottom: 3rem;
+    }
+  }
+  .page-narrow {
+    @apply mx-auto w-full max-w-2xl;
+  }
+
+  /* Sidebar (laptop) */
+  .sidebar {
+    @apply sticky top-0 hidden h-screen flex-col gap-4 overflow-y-auto border-r px-3 py-5 lg:flex;
+    background: var(--color-surface);
     border-color: var(--color-border);
   }
-  .app-header-inner {
-    @apply mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3;
+  .sidebar-brand {
+    @apply px-3;
   }
-  .nav {
-    @apply order-3 flex w-full gap-1 sm:order-none sm:w-auto;
+  .sidebar-add {
+    @apply mx-1;
   }
+  .sidebar-nav {
+    @apply flex flex-col gap-0.5;
+  }
+  .sidebar-boards {
+    @apply mb-1 ml-5 flex flex-col gap-0.5 border-l pl-2;
+    border-color: var(--color-border);
+  }
+  .sidebar-foot {
+    @apply mt-auto flex flex-col gap-1 px-1;
+  }
+  .sidebar-foot .select {
+    @apply text-sm;
+  }
+  .sidebar-signout {
+    @apply w-full justify-start px-3;
+  }
+  .workspace-name {
+    @apply truncate px-3 text-xs;
+    color: var(--color-muted);
+  }
+
+  /* Navigation links, shared by the sidebar and bottom tabs */
   .nav-link {
-    @apply rounded-lg px-3 py-1.5 text-sm font-medium no-underline;
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium no-underline;
     color: var(--color-muted);
   }
   .nav-link:hover {
     color: var(--color-text);
+    background: var(--color-hover);
   }
-  .nav-link-active {
+  .nav-link-active,
+  .nav-link-active:hover {
     color: var(--color-primary);
     background: var(--color-primary-soft);
   }
-  .header-actions {
+  .nav-link-sub {
+    @apply py-1.5 font-normal;
+  }
+  .nav-link-sub span {
+    @apply truncate;
+  }
+
+  /* Top bar (phone, tablet portrait) */
+  .mobile-header {
+    @apply sticky top-0 z-20 flex items-center gap-3 border-b px-4 py-2.5 backdrop-blur lg:hidden;
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    border-color: var(--color-border);
+    padding-top: calc(0.625rem + env(safe-area-inset-top));
+  }
+  .mobile-header-actions {
     @apply ml-auto flex items-center gap-2;
   }
-  .header-actions .select {
-    @apply w-auto max-w-48;
+  .mobile-header-actions .select {
+    @apply w-auto max-w-40 py-1.5 text-sm;
   }
-  .workspace-name {
-    @apply text-sm;
+
+  /* Bottom tabs (phone, tablet portrait) */
+  .bottom-tabs {
+    @apply fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t lg:hidden;
+    height: calc(var(--tabs-height) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+    border-color: var(--color-border);
+    backdrop-filter: blur(8px);
+  }
+  .nav-link-tab {
+    @apply flex-col justify-center gap-0.5 rounded-none px-1 py-1 text-xs;
+  }
+  .nav-link-tab.nav-link-active,
+  .nav-link-tab:hover {
+    background: transparent;
+  }
+  .nav-link-tab .icon {
+    @apply h-6 w-6;
+  }
+
+  /* Floating add button (phone, tablet portrait) */
+  .fab {
+    @apply fixed right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full lg:hidden;
+    bottom: calc(var(--tabs-height) + 1rem + env(safe-area-inset-bottom));
+    background: var(--color-primary);
+    color: #ffffff;
+    box-shadow: var(--shadow-lg);
+    cursor: pointer;
+  }
+  .fab .icon {
+    @apply h-7 w-7;
+  }
+
+  .icon {
+    @apply h-5 w-5 shrink-0;
+  }
+  .icon-button {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full no-underline;
     color: var(--color-muted);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
   }
-  .app-main {
-    @apply mx-auto max-w-4xl px-4 py-6 pb-16;
+  .icon-button:hover {
+    color: var(--color-text);
+    background: var(--color-hover);
   }
+
+  /* Page headings */
   .page-header {
     @apply flex flex-col gap-1;
+  }
+  .page-header-row {
+    @apply flex-row flex-wrap items-start justify-between gap-3;
+  }
+  .section-sub {
+    @apply text-sm;
   }
   .back-link {
     @apply text-sm no-underline;
     color: var(--color-muted);
+  }
+
+  /* Show one of two blocks by screen size (Jobs default view). */
+  .only-small {
+    @apply lg:hidden;
+  }
+  .only-large {
+    @apply hidden lg:block;
   }
 }

@@ -12,9 +12,10 @@ import { captureSchema } from "@/lib/validation";
  *
  *   Authorization: Bearer gs_xxx
  *   Content-Type: application/json
- *   { "url": "https://...", "title"?: "...", "notes"?: "...", "workspaceId"?: "uuid" }
+ *   { "url": "https://...", "title"?: "...", "notes"?: "...", "kind"?: "auto" | "job" | "resource" | "both", "workspaceId"?: "uuid" }
  *
  * `text` may be sent instead of `url`; the first link in it is used.
+ * Without `kind`, GoalSeek files the link as a Job, a Resource, or Unsorted.
  */
 
 const CORS_HEADERS = {
@@ -77,12 +78,12 @@ export async function POST(request: NextRequest) {
     url,
     title: parsed.data.title,
     notes: parsed.data.notes,
-    category: parsed.data.category,
+    kind: parsed.data.kind ?? (parsed.data.category === "job" ? "job" : "auto"),
   });
 
   await supabase.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", apiKey.id);
 
-  if (result.ok) return json({ status: "created", item: { id: result.item.id, title: result.item.title, category: result.item.category } }, 201);
+  if (result.ok) return json({ status: "created", item: { id: result.item.id, title: result.item.title, kind: result.item.kind } }, 201);
   if (result.reason === "duplicate") return json({ status: "duplicate", item: result.item ? { id: result.item.id } : null }, 200);
   if (result.reason === "invalid_url") return json({ error: "invalid_url" }, 400);
   return json({ error: "server_error" }, 500);

@@ -1,7 +1,8 @@
-import { categoryLabels } from "@/config/items";
-import { site } from "@/config/site";
+import { kindLabels } from "@/config/items";
+import { copy, site } from "@/config/site";
 import { routes } from "@/config/routes";
-import { deadlineLabel } from "@/lib/format";
+import { dueLabel } from "@/lib/format";
+import type { AgendaEntry } from "@/lib/reminders/agenda";
 import type { Digest } from "@/lib/reminders/digest";
 import type { Item } from "@/types/database";
 
@@ -24,33 +25,34 @@ const STYLES = `
   .foot { color: #94a3b8; font-size: 12px; margin-top: 24px; }
 `;
 
-function itemLine(item: Item, siteUrl: string, today: string, showDeadline: boolean) {
-  const title = escape(item.title || item.url);
-  const meta = [categoryLabels[item.category], item.site_name, showDeadline && item.deadline ? deadlineLabel(item.deadline, today) : null]
-    .filter(Boolean)
-    .map((s) => escape(String(s)))
-    .join(" · ");
-  return `<li><a href="${siteUrl}${routes.item(item.id)}">${title}</a><div class="meta">${meta}</div></li>`;
+const titleOf = (item: Item) => (item.kind === "job" && item.company ? `${item.title || item.url} · ${item.company}` : item.title || item.url);
+
+function agendaMeta(entry: AgendaEntry, today: string) {
+  return `${dueLabel(copy.agendaReasons[entry.reason], entry.date, today)} · ${kindLabels[entry.item.kind]}`;
+}
+
+function line(item: Item, siteUrl: string, meta: string) {
+  return `<li><a href="${siteUrl}${routes.item(item.id)}">${escape(titleOf(item))}</a><div class="meta">${escape(meta)}</div></li>`;
 }
 
 export function renderDigestEmail(opts: { name: string | null; digest: Digest; siteUrl: string; today: string }) {
   const { digest, siteUrl, today } = opts;
   const greeting = opts.name ? `Hi ${escape(opts.name.split(" ")[0])},` : "Hi,";
-  const total = digest.dueSoon.length + digest.untouched.length;
+  const dated = digest.agenda.length;
   const subject =
-    digest.dueSoon.length > 0
-      ? `${digest.dueSoon.length} deadline${digest.dueSoon.length === 1 ? "" : "s"} coming up · ${site.name}`
-      : `${total} link${total === 1 ? "" : "s"} waiting for you · ${site.name}`;
+    dated > 0
+      ? `${dated} deadline${dated === 1 ? "" : "s"} and follow-up${dated === 1 ? "" : "s"} coming up · ${site.name}`
+      : `${digest.unsorted.length} link${digest.unsorted.length === 1 ? "" : "s"} waiting to be sorted · ${site.name}`;
 
   const sections: string[] = [];
-  if (digest.dueSoon.length) {
+  if (dated) {
     sections.push(
-      `<div class="card"><h2>Deadlines coming up</h2><ul>${digest.dueSoon.map((i) => itemLine(i, siteUrl, today, true)).join("")}</ul></div>`,
+      `<div class="card"><h2>Coming up</h2><ul>${digest.agenda.map((e) => line(e.item, siteUrl, agendaMeta(e, today))).join("")}</ul></div>`,
     );
   }
-  if (digest.untouched.length) {
+  if (digest.unsorted.length) {
     sections.push(
-      `<div class="card"><h2>Links nobody has looked at yet</h2><ul>${digest.untouched.map((i) => itemLine(i, siteUrl, today, false)).join("")}</ul></div>`,
+      `<div class="card"><h2>Waiting to be sorted</h2><ul>${digest.unsorted.map((i) => line(i, siteUrl, i.site_name ?? "")).join("")}</ul></div>`,
     );
   }
 
@@ -59,15 +61,15 @@ export function renderDigestEmail(opts: { name: string | null; digest: Digest; s
 <p class="brand">${site.name}</p>
 <p>${greeting} here's your daily check-in.</p>
 ${sections.join("\n")}
-<p><a class="btn" href="${siteUrl}${routes.inbox}">Open ${site.name}</a></p>
+<p><a class="btn" href="${siteUrl}${routes.today}">Open ${site.name}</a></p>
 <p class="foot">${escape(site.tagline)} You can change the time or turn this email off in <a href="${siteUrl}${routes.settings}">Settings</a>.</p>
 </div></body></html>`;
 
   const textLines = [
     `${greeting} here's your daily check-in.`,
     "",
-    ...(digest.dueSoon.length ? ["Deadlines coming up:", ...digest.dueSoon.map((i) => `- ${i.title || i.url} (${deadlineLabel(i.deadline!, today)}) ${siteUrl}${routes.item(i.id)}`), ""] : []),
-    ...(digest.untouched.length ? ["Links nobody has looked at yet:", ...digest.untouched.map((i) => `- ${i.title || i.url} ${siteUrl}${routes.item(i.id)}`), ""] : []),
+    ...(dated ? ["Coming up:", ...digest.agenda.map((e) => `- ${titleOf(e.item)} (${agendaMeta(e, today)}) ${siteUrl}${routes.item(e.item.id)}`), ""] : []),
+    ...(digest.unsorted.length ? ["Waiting to be sorted:", ...digest.unsorted.map((i) => `- ${titleOf(i)} ${siteUrl}${routes.item(i.id)}`), ""] : []),
     `Change or turn off this email: ${siteUrl}${routes.settings}`,
   ];
 

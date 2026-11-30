@@ -35,7 +35,12 @@ export async function runDailyReminders(now = new Date()): Promise<RunSummary> {
       const workspaceIds = (memberships ?? []).map((m) => m.workspace_id);
 
       const { data: items } = workspaceIds.length
-        ? await supabase.from("items").select("*").in("workspace_id", workspaceIds).in("status", ["new", "interested", "interview"])
+        ? await supabase
+            .from("items")
+            .select("*")
+            .in("workspace_id", workspaceIds)
+            .or("kind.eq.unsorted,deadline.not.is.null,next_step_on.not.is.null")
+            .limit(2000)
         : { data: [] };
 
       const digest = buildDigest(items ?? [], profile.id, today, now);

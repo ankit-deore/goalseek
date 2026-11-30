@@ -12,7 +12,13 @@
   --color-danger-soft: #fef2f2;
   --color-success: #16a34a;
   --radius: 0.75rem;
+  --color-hover: #f1f5f9;
+  --color-column: #f1f5f9;
   --shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-lg: 0 10px 30px rgb(15 23 42 / 0.16);
+  --sidebar-width: 15rem;
+  --panel-width: 32rem;
+  --tabs-height: 4rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,6 +34,8 @@
     --color-danger: #f87171;
     --color-danger-soft: #3b1219;
     --color-success: #4ade80;
+    --color-hover: #1a2238;
+    --color-column: #0f1528;
   }
 }
 

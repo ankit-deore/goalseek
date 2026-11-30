@@ -206,4 +206,13 @@
   .error-panel {
     @apply mx-auto flex max-w-md flex-col items-start gap-3 py-12;
   }
+
+  /* Collapsible "more detail" block */
+  .disclosure {
+    @apply flex flex-col gap-3 text-sm;
+  }
+  .disclosure > summary {
+    @apply cursor-pointer font-medium;
+    color: var(--color-primary);
+  }
 }

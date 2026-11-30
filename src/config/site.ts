@@ -11,6 +11,18 @@ export const site = {
   backgroundColor: "#f8fafc",
 } as const;
 
+/** Links to things that live outside the app. */
+export const integrations = {
+  /**
+   * The shared "Save to GoalSeek" Shortcut on iCloud. It holds no key: iOS
+   * asks for the key when the Shortcut is added. Leave empty to hide the
+   * one-tap setup and show only the manual steps.
+   */
+  iosShortcutUrl: "",
+  /** Name the app gives the key it makes for the iPhone Shortcut. */
+  iosKeyName: "iPhone Shortcut",
+} as const;
+
 /** Main sections. Phones show them as bottom tabs, laptops as a sidebar. */
 export const nav = [
   { href: "/today", label: "Today", icon: "today" },
@@ -206,7 +218,16 @@ export const copy = {
     },
     shortcut: {
       heading: "iPhone Shortcut",
-      sub: "Save a link from the iPhone Share menu in one tap. Set it up once in the Shortcuts app.",
+      sub: "Save a link from the iPhone Share menu in one tap. Set it up once, on your iPhone.",
+      setupButton: "1. Copy my iPhone key",
+      settingUp: "Making your key…",
+      copied: "Key copied. It replaces any earlier iPhone key.",
+      copyFailed: "Couldn't copy automatically. Copy this key, then continue:",
+      openButton: "2. Add the Shortcut",
+      afterOpen: "Tap Add Shortcut. When it asks for your GoalSeek key, tap the box, choose Paste, then tap Done.",
+      howToUse: "Then, in Safari, LinkedIn or WhatsApp, tap Share and choose Save to GoalSeek.",
+      notReady: "One-tap setup isn't available yet. Use the manual steps below.",
+      manualHeading: "Set it up by hand",
       steps: [
         "Create an API key above and copy it.",
         "Open the Shortcuts app, tap +, then tap the shortcut name at the top and choose Details. Turn on Show in Share Sheet, and set it to receive URLs and Text.",
@@ -218,6 +239,22 @@ export const copy = {
       ],
       warning: "If you see \"No API key found in request\", the shortcut is calling your Supabase URL. Change the URL to the capture endpoint above.",
     },
+  },
+  /**
+   * Human-readable text returned by the capture API as "message". The
+   * iPhone Shortcut shows it as a notification.
+   */
+  capture: {
+    created: "Saved to GoalSeek",
+    duplicate: "Already in GoalSeek",
+    missing_api_key: "No GoalSeek key was sent. Set up the Shortcut again from GoalSeek Settings.",
+    invalid_api_key: "This GoalSeek key doesn't work any more. Set up the Shortcut again from GoalSeek Settings.",
+    invalid_body: "GoalSeek couldn't read what was shared.",
+    missing_url: "No link found in what you shared.",
+    invalid_url: "That link doesn't look valid.",
+    workspace_forbidden: "You're not a member of that workspace.",
+    no_workspace: "Your account has no workspace yet. Open GoalSeek once, then try again.",
+    server_error: "Something went wrong on GoalSeek's side. Please try again.",
   },
   join: {
     heading: "Join workspace",

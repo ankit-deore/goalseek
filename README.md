@@ -148,17 +148,14 @@ Only a SHA-256 hash of each key is stored. Revoke a key at any time in Settings.
 
 ### iPhone Shortcut
 
-The same steps are shown in the app under **Settings → iPhone Shortcut**, with your capture endpoint ready to copy.
+On the iPhone, open GoalSeek in Safari and go to **Settings → iPhone Shortcut**:
 
-1. In GoalSeek, open **Settings → Personal API keys**, create a key and copy it. Also copy the **Capture endpoint**.
-2. Open the **Shortcuts** app, tap **+**, tap the name at the top and choose **Details**. Turn on **Show in Share Sheet** and set it to receive **URLs** and **Text**.
-3. Add the action **Get Contents of URL** and paste the capture endpoint as the URL.
-4. Tap **Show More** and set **Method** to **POST**.
-5. Under **Headers**, add `Authorization` with the value `Bearer gs_your_key_here` (the word Bearer, a space, then your key).
-6. Set **Request Body** to **JSON**. Add a **Text** field named `text` and set its value to **Shortcut Input**.
-7. Optional: add **Show Notification** so you can see the result.
+1. Tap **Copy my iPhone key**. This makes a fresh key (any earlier iPhone key stops working) and copies it.
+2. Tap **Add the Shortcut**, then **Add Shortcut**. When iOS asks for your GoalSeek key, paste it and tap **Done**.
 
-Now **Share → (your shortcut name)** from Safari, LinkedIn or WhatsApp saves the link to GoalSeek.
+After that, **Share → Save to GoalSeek** from Safari, LinkedIn or WhatsApp saves the link to your inbox. Manual steps are on the same Settings page under **Set it up by hand**.
+
+The shared Shortcut holds no key. To build it, see [docs/ios-shortcut.md](docs/ios-shortcut.md).
 
 ---
 

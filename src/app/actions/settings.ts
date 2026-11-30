@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { copy } from "@/config/site";
+import { copy, integrations } from "@/config/site";
 import { routes } from "@/config/routes";
 import { generateApiKey } from "@/lib/api-keys";
 import { createClient } from "@/lib/supabase/server";
@@ -51,4 +51,31 @@ export async function revokeApiKeyAction(form: FormData): Promise<void> {
     .eq("id", id.data)
     .eq("user_id", user.id);
   revalidatePath(routes.settings);
+}
+
+/**
+ * Make a fresh key for the iPhone Shortcut and return it, so the page can
+ * copy it for the user. Earlier iPhone keys stop working, so tapping again
+ * is also how a user replaces a lost or leaked key.
+ */
+export async function createIosKeyAction(): Promise<{ key: string } | { error: string }> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { key, prefix, hash } = generateApiKey();
+
+  const { error: revokeError } = await supabase
+    .from("api_keys")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("user_id", user.id)
+    .eq("name", integrations.iosKeyName)
+    .is("revoked_at", null);
+  if (revokeError) return { error: copy.common.error };
+
+  const { error } = await supabase
+    .from("api_keys")
+    .insert({ user_id: user.id, name: integrations.iosKeyName, prefix, key_hash: hash });
+  if (error) return { error: copy.common.error };
+
+  revalidatePath(routes.settings);
+  return { key };
 }
